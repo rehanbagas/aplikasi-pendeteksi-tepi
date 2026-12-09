@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Prewitt Studio — Deteksi Tepi Citra</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Prewitt Studio beranda">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M5 24 12 8l5 11 4-8 6 13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="8" r="2" fill="currentColor"/>
+            <circle cx="21" cy="11" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name">prewitt<span>studio</span></span>
+      </a>
+      <div class="topbar-note"><span class="status-dot"></span> Pemrosesan berjalan lokal di browser</div>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro">
+        <div class="eyebrow"><span class="eyebrow-line"></span> LABORATORIUM CITRA DIGITAL</div>
+        <h1>Temukan garis<br><span>di balik gambar.</span></h1>
+        <p class="intro-copy">Deteksi tepi dengan operator Prewitt. Unggah citra, atur ambang, dan amati bagaimana sebuah gambar tersusun dari garis-garisnya.</p>
+        <div class="algorithm-tag">
+          <span class="tag-icon" aria-hidden="true">∇</span>
+          <span>Operator Prewitt</span>
+          <span class="tag-divider"></span>
+          <span class="tag-muted">Konvolusi 3 × 3</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Studio deteksi tepi">
+        <div class="workspace-heading">
+          <div>
+            <h2>Studio deteksi tepi</h2>
+            <p>Unggah gambar untuk memulai analisis.</p>
+          </div>
+          <button class="button button-quiet" id="reset-button" type="button" disabled>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6.5h11M8 6.5V4.8h4v1.7m2.8 0-.6 9H5.8l-.6-9m3.3 2.2v4.4m3-4.4v4.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Hapus gambar
+          </button>
+        </div>
+
+        <div class="upload-zone" id="drop-zone" tabindex="0" role="button" aria-label="Pilih atau seret gambar ke sini">
+          <div class="upload-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M16 21V7m0 0-5 5m5-5 5 5M7 20v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="upload-copy">
+            <strong>Letakkan gambar di sini</strong>
+            <span>atau <button class="text-button" id="browse-button" type="button">telusuri file</button> dari perangkat Anda</span>
+          </div>
+          <span class="file-hint">JPG, PNG, WEBP, GIF, BMP · Maks. 20 MB</span>
+          <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
+        </div>
+        <p class="error-message" id="error-message" role="alert" hidden></p>
+
+        <div class="image-meta" id="image-meta" hidden>
+          <div class="file-info">
+            <span class="file-icon" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/><path d="m4 14 4-4 3 3 2-2 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="file-name" id="file-name"></span>
+          </div>
+          <span class="image-dimensions" id="image-dimensions"></span>
+        </div>
+
+        <div class="preview-grid">
+          <article class="preview-card">
+            <div class="preview-card-heading">
+              <div><span class="preview-index">01</span><h3>Citra asli</h3></div>
+              <span class="preview-label">INPUT</span>
+            </div>
+            <div class="canvas-frame" id="original-frame">
+              <div class="empty-state"><span class="empty-image-icon">▧</span><span>Gambar asli akan tampil di sini</span></div>
+              <canvas id="original-canvas" hidden aria-label="Pratinjau citra asli"></canvas>
+            </div>
+          </article>
+          <article class="preview-card result-card">
+            <div class="preview-card-heading">
+              <div><span class="preview-index">02</span><h3>Hasil Prewitt</h3></div>
+              <span class="preview-label result-label">OUTPUT</span>
+            </div>
+            <div class="canvas-frame result-frame" id="result-frame">
+              <div class="empty-state"><span class="empty-image-icon">⌁</span><span>Hasil deteksi tepi akan tampil di sini</span></div>
+              <canvas id="result-canvas" hidden aria-label="Hasil deteksi tepi operator Prewitt"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <section class="controls" aria-label="Pengaturan hasil">
+          <div class="threshold-control">
+            <div class="control-heading">
+              <label for="threshold">Ambang batas</label>
+              <output id="threshold-value" for="threshold">40</output>
+            </div>
+            <input id="threshold" type="range" min="0" max="255" value="40" disabled>
+            <div class="range-labels"><span>Lebih detail</span><span>Garis lebih kuat</span></div>
+          </div>
+          <div class="control-divider"></div>
+          <label class="toggle-control" for="binary-toggle">
+            <span class="toggle-copy"><strong>Tepi biner</strong><small>Tampilkan garis hitam-putih</small></span>
+            <span class="switch"><input id="binary-toggle" type="checkbox" disabled><span class="switch-track"></span></span>
+          </label>
+          <button class="button button-primary" id="download-button" type="button" disabled>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 13.5v2A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Unduh PNG
+          </button>
+        </section>
+      </section>
+
+      <section class="method-section">
+        <div class="method-heading">
+          <div class="eyebrow"><span class="eyebrow-line"></span> CARA KERJA</div>
+          <h2>Dari piksel menjadi pola.</h2>
+        </div>
+        <div class="method-content">
+          <p>Prewitt mengukur perubahan intensitas piksel secara horizontal dan vertikal. Perubahan yang tajam menandakan batas atau tepi objek.</p>
+          <div class="kernel-pair" aria-label="Matriks kernel operator Prewitt">
+            <div class="kernel">
+              <span class="kernel-label">G<sub>x</sub></span>
+              <div class="matrix"><span>-1</span><span>0</span><span>1</span><span>-1</span><span>0</span><span>1</span><span>-1</span><span>0</span><span>1</span></div>
+            </div>
+            <span class="kernel-separator">+</span>
+            <div class="kernel">
+              <span class="kernel-label">G<sub>y</sub></span>
+              <div class="matrix"><span>-1</span><span>-1</span><span>-1</span><span>0</span><span>0</span><span>0</span><span>1</span><span>1</span><span>1</span></div>
+            </div>
+            <div class="magnitude-note"><span>|G|</span><small>Magnitudo gradien</small></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Prewitt Studio <span class="footer-dot">·</span> Proyek Citra Digital</span>
+        <span>Dibuat untuk eksplorasi visual</span>
+      </footer>
+    </main>
+  </body>
+</html>
